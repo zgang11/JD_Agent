@@ -4,6 +4,8 @@ import { MemorySaver } from '@langchain/langgraph'
 import { createAgent, type CreateAgentParams } from 'langchain'
 import { HumanMessage } from '@langchain/core/messages'
 
+type AgentInvokeInput = Parameters<ReturnType<typeof createAgent>['invoke']>[0]
+
 export interface AgentOptions {
     model?: string
     maxResults?: number
@@ -40,9 +42,15 @@ export class Agent {
         })
     }
 
-    async ask(question: string): Promise<string> {
+    async ask(question: string, extraState: Record<string, unknown> = {}): Promise<string> {
+        // extraState 用于向 invoke 注入自定义状态字段（如 middleware stateSchema 扩展的字段）
+        const input = {
+            messages: [new HumanMessage(question)],
+            ...extraState
+        } as unknown as AgentInvokeInput
+
         const state = await this.agent.invoke(
-            { messages: [new HumanMessage(question)] },
+            input,
             { configurable: { thread_id: this.threadId } }
         )
 
