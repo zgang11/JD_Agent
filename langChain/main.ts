@@ -1,7 +1,7 @@
 // @ts-ignore Node 24 可直接运行 TypeScript，无需额外安装 @types/node
 import { createInterface } from 'node:readline/promises'
 import { Agent } from './src/agent/index.ts'
-import { createMiddleware, tool } from 'langchain'
+import { createMiddleware, providerStrategy, tool } from 'langchain'
 import { StateSchema } from '@langchain/langgraph'
 import * as z from 'zod'
 
@@ -33,9 +33,27 @@ const stateExtensionMiddleware = createMiddleware({
     },
 })
 
+// 结构化输出：通过 providerStrategy 使用模型原生 JSON Schema 能力
+const contactInfoSchema: {
+    type: 'object'
+    description: string
+    properties: Record<string, { type: string; description: string }>
+    required: string[]
+} = {
+    type: 'object',
+    description: 'Contact information for a person.',
+    properties: {
+        name: { type: 'string', description: 'The name of the person' },
+        email: { type: 'string', description: 'The email address of the person' },
+        phone: { type: 'string', description: 'The phone number of the person' },
+    },
+    required: ['name', 'email', 'phone'],
+}
+
 const agent = new Agent({
     tools: [getUserInfo],
-    middleware: [stateExtensionMiddleware]
+    middleware: [stateExtensionMiddleware],
+    responseFormat: providerStrategy(contactInfoSchema)
 })
 
 // 自定义状态仅在首轮注入，后续轮次依赖 MemorySaver 从 checkpoint 恢复
@@ -50,7 +68,7 @@ const rl = createInterface({
     output: nodeProcess.process.stdout
 })
 
-console.log('Agent 已启动，输入问题后回车开始对话，输入 exit 退出。')
+console.log('Agent 已启动，输入问题后回车开始对话（例如：Extract contact info from: John Doe, john@example.com, (555) 123-4567），输入 exit 退出。')
 
 while (true) {
     const question = (await rl.question('你: ')).trim()
@@ -64,9 +82,12 @@ while (true) {
 
     console.log('正在思考...')
     try {
-        const answer = await agent.ask(question, stateInitialized ? {} : initialCustomState)
+        const { answer, structuredResponse } = await agent.askResult(question, stateInitialized ? {} : initialCustomState)
         stateInitialized = true
         console.log(`Agent: ${answer}`)
+        if (structuredResponse !== undefined) {
+            console.log('structuredResponse:', structuredResponse)
+        }
     } catch (error) {
         console.error('对话失败:', error instanceof Error ? error.message : error)
     }
