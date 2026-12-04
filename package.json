@@ -1,0 +1,30 @@
+{
+  "name": "jd-deep-research-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "求职垂直领域的 Deep Research Agent（LangGraph.js + TypeScript）",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @jd/server",
+    "dev:cli": "npm run dev:cli -w @jd/server",
+    "dev:web": "npm run dev -w @jd/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "eval:smoke": "npm run eval:smoke -w @jd/evals",
+    "eval:full": "npm run eval:full -w @jd/evals",
+    "smoke:agent": "tsx scripts/smoke-agent.ts",
+    "smoke:server": "tsx scripts/smoke-server.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0"
+  }
+}

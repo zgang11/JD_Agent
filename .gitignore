@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+
+# 本地密钥：不要提交
+.env
+.env.*
+!.env.example
+
+# Agent 运行产物
+outputs/
+*.log
+
+.DS_Store

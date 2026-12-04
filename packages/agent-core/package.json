@@ -1,0 +1,19 @@
+{
+  "name": "@jd/agent-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.0",
+    "@langchain/deepseek": "^1.1.26",
+    "@langchain/langgraph": "^1.7.5",
+    "@langchain/tavily": "^1.2.1",
+    "langchain": "^1.6.7",
+    "zod": "^4.6.7"
+  }
+}

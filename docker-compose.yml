@@ -1,0 +1,22 @@
+# W2 起启用：PostgresSaver 持久化 checkpointer 的本地依赖
+# 本机尚未安装 Docker，先用 SQLite checkpointer 过渡（接口一致，后期切换）
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jd-agent-postgres
+    environment:
+      POSTGRES_USER: jd
+      POSTGRES_PASSWORD: jd_local_dev
+      POSTGRES_DB: jd_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jd -d jd_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
